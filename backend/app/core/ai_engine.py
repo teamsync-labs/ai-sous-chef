@@ -176,6 +176,7 @@ class BaseAIEngine:
             result = json.loads(response.output_text.strip())
 
         except Exception as exc:
+            logger.warning(response.output_text.strip())
             logger.warning("No products in recognize %s response: input_type=%s",
                            "image" if input_type == "input_image" else "text",
                            input_type)
@@ -262,7 +263,13 @@ class AIEngineV1(BaseAIEngine, AIProtocolV1):
 
     @classmethod
     def _build_recognize_result(cls, data: dict) -> RecognizeResult:
-        return RecognizeResult.model_validate(data)
+        # Модель часто отдаёт объекты {name, quantity, unit} вместо строк (см. v2-схему).
+        products = data.get("products") or []
+        normalized = [
+            product["name"] if isinstance(product, dict) else product
+            for product in products
+        ]
+        return RecognizeResult.model_validate({**data, "products": normalized})
 
     @classmethod
     def _build_recipes_result(cls, data: dict) -> RecipesResult:
