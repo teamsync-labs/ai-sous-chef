@@ -47,7 +47,7 @@ jobs:
           echo ""
           echo "===== Backend STATUS ====="
 
-          Backend_ID=$($COMPOSE ps -q Backend)
+          Backend_ID=$($COMPOSE ps -q backend)
 
           if [ -z "$Backend_ID" ]; then
               echo "Backend container не найден"
