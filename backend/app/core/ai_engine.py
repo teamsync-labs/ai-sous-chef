@@ -176,6 +176,7 @@ class BaseAIEngine:
             result = json.loads(response.output_text.strip())
 
         except Exception as exc:
+            logger.warning(response.output_text.strip())
             logger.warning("No products in recognize %s response: input_type=%s",
                            "image" if input_type == "input_image" else "text",
                            input_type)
