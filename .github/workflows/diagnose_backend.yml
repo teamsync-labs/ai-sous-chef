@@ -1,0 +1,63 @@
+name: Diagnose Backend
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diagnose_backend
+  cancel-in-progress: false
+
+jobs:
+  diagnose:
+    name: Diagnose Backend
+    runs-on: ubuntu-latest
+    environment: prod
+    timeout-minutes: 5
+
+    steps:
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.10.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Add server to known hosts
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H "${{ vars.SERVER_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Diagnose containers
+        run: |
+          ssh -o StrictHostKeyChecking=yes \
+            "${{ vars.SERVER_USER }}@${{ vars.SERVER_HOST }}" \
+            bash << 'EOF'
+
+          set -euo pipefail
+
+          cd "${{ vars.SERVER_PATH }}" || exit 1
+
+          COMPOSE_PROJECT_NAME="${{ vars.COMPOSE_PROJECT_NAME }}"
+          COMPOSE="docker compose -p ${COMPOSE_PROJECT_NAME} -f docker-compose.yml -f docker-compose.prod.yml"
+
+          echo "===== CONTAINERS ====="
+          $COMPOSE ps -a
+
+          echo ""
+          echo "===== Backend STATUS ====="
+
+          Backend_ID=$($COMPOSE ps -q Backend)
+
+          if [ -z "$Backend_ID" ]; then
+              echo "Backend container не найден"
+          else
+              docker inspect "$Backend_ID" \
+                --format='Status={{.State.Status}} ExitCode={{.State.ExitCode}} RestartCount={{.RestartCount}} Error={{.State.Error}} StartedAt={{.State.StartedAt}}'
+
+              echo ""
+              echo "===== Backend LOGS ====="
+              docker logs --tail=150 "$Backend_ID" 2>&1
+          fi
+
+          EOF
