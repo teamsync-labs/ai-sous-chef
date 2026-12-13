@@ -12,7 +12,7 @@ from openai.types.shared_params.reasoning import Reasoning
 
 from ..api.api_models import RecipesResult, RecognizeResult, RecipesInput, RecognizeInput
 from ..api.v2.models import (RecognizeInput as RecognizeInputV2, RecognizeResult as RecognizeResultV2,
-                             RecipesInput as RecipesInputV2, RecipesResult as RecipesResultV2)
+                             RecipesInput as RecipesInputV2, FullRecipesResult as RecipesResultV2)
 from ..core.config import settings
 from ..core.prompts_loader import load_prompt_pair
 
@@ -383,33 +383,73 @@ class AIEngineStubV2(AIProtocolV2):
 
     @staticmethod
     def _mock_generate_recipes():
-        return {"recipes": [{
-            "title": "Спагетти карбонара",
-            "steps": [
-                "Отварить спагетти до состояния al dente.",
-                "Обжарить бекон до золотистой корочки.",
-                "Смешать яйца с тёртым сыром и перцем.",
-                "Добавить спагетти к бекону.",
-                "Снять сковороду с огня и вмешать яичную смесь.",
+        return {
+            "persons": 2,
+            "persons_assumed": False,
+            "recipes": [
+                {
+                    "title": "Омлет с сыром",
+                    "servings": 2,
+                    "difficulty": "легко",
+                    "cooking_method": "жарка",
+                    "oven_temp_c": None,
+                    "doneness": "золотистая корочка снизу, верх схватился, яйца не жидкие",
+                    "cooling": None,
+                    "time_total_min": 15,
+                    "time_active_min": 8,
+                    "ingredients": [
+                        {
+                            "name": "яйца",
+                            "quantity": 4,
+                            "unit": "шт",
+                            "quantity_estimated": False,
+                            "added_base": False,
+                            "substitute": None
+                        },
+                        {
+                            "name": "молоко",
+                            "quantity": 100,
+                            "unit": "мл",
+                            "quantity_estimated": False,
+                            "added_base": False,
+                            "substitute": None
+                        },
+                        {
+                            "name": "сыр",
+                            "quantity": 50,
+                            "unit": "г",
+                            "quantity_estimated": True,
+                            "added_base": False,
+                            "substitute": None
+                        },
+                        {
+                            "name": "масло",
+                            "quantity": 10,
+                            "unit": "г",
+                            "quantity_estimated": False,
+                            "added_base": True,
+                            "substitute": None
+                        }
+                    ],
+                    "steps": [
+                        {
+                            "order": 1,
+                            "text": "Взбейте 4 яйца с 100 мл молока до однородности.",
+                            "duration_min": 2
+                        },
+                        {
+                            "order": 2,
+                            "text": "Разогрейте сковороду с 10 г масла на среднем огне до лёгкого шипения.",
+                            "duration_min": 1
+                        },
+                        {
+                            "order": 3,
+                            "text": "Вылейте смесь, готовьте 5–7 мин на среднем огне под крышкой до золотистой корочки снизу.",
+                            "duration_min": 6
+                        }
+                    ],
+                    "warning": None
+                }
             ],
-        },
-            {
-                "title": "Куриный суп",
-                "steps": [
-                    "Залить курицу водой и довести до кипения.",
-                    "Добавить нарезанный картофель.",
-                    "Обжарить лук и морковь.",
-                    "Добавить овощи и лапшу в суп.",
-                    "Варить до готовности и посолить.",
-                ],
-            },
-            {
-                "title": "Омлет с сыром",
-                "steps": [
-                    "Разбить яйца в миску.",
-                    "Добавить молоко и соль.",
-                    "Взбить смесь венчиком.",
-                    "Вылить смесь на разогретую сковороду.",
-                    "Посыпать сыром и готовить под крышкой.",
-                ],
-            }]}
+            "warning": None
+        }

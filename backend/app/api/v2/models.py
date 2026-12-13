@@ -65,3 +65,40 @@ class RecipeInput(BaseAPIModel):
 
 class RecipesResult(BaseAPIModel):
     recipes: list[RecipeInput] = Field(default_factory=list)
+
+
+class Ingredient(BaseAPIModel):
+    name: str
+    quantity: int | None = None
+    unit: Literal["шт", "г", "мл"] | None = None
+    quantity_estimated: bool
+    added_base: bool
+    substitute: str | None = None
+
+
+class Step(BaseAPIModel):
+    order: int
+    text: str
+    duration_min: int
+
+
+class RecipeInputV2(BaseAPIModel):
+    title: str
+    servings: int
+    difficulty: Literal["легко", "средне"]
+    cooking_method: str
+    oven_temp_c: int | None = None
+    doneness: str
+    cooling: str | None = None
+    time_total_min: int
+    time_active_min: int
+    ingredients: list[Ingredient] = Field(default_factory=list)
+    steps: list[Step]
+    warning: str | None = None
+
+
+class FullRecipesResult(BaseAPIModel):
+    persons: int
+    persons_assumed: bool
+    recipes: list[RecipeInputV2]
+    warning: str | None = None

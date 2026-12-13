@@ -6,7 +6,7 @@ from fastapi import APIRouter, Header, HTTPException, status
 from .models import (
     BaseAPIModel,
     RecipesInput,
-    RecipesResult,
+    FullRecipesResult,
     RecognizeInput,
     RecognizeResult,
 )
@@ -89,7 +89,7 @@ async def recognize(
 
 @router.post(
     "/recipes",
-    response_model=RecipesResult,
+    response_model=FullRecipesResult,
     summary="Сгенерировать рецепты",
     description=(
             "Генерирует рецепты на основе переданного списка продуктов. "
