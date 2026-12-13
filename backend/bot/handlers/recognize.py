@@ -253,10 +253,8 @@ async def get_approval_product_list(cb: CallbackQuery,
     logger.info("get_approval_product_list: user_id=%s recipes generated, count=%d", user_id, len(result))
     await state.update_data({"recipes": result})
 
-    text_message = f"Расчитано на {result.get('persons', 0)} чел.\n"
-
-    await cb.message.edit_text(text_message + "Список рецептов: ",
-                               reply_markup=keyboard_recipes_builder(_recipes_for_kb(result.get('recipes', []))))
+    await cb.message.edit_text("Список рецептов: ",
+                               reply_markup=keyboard_recipes_builder(_recipes_for_kb(result)))
 
 
 @answer_callback_once
@@ -268,10 +266,8 @@ async def get_recipe_callback(cb: CallbackQuery, callback_data: RecipesListCallb
         result = await state.get_value("recipes", [])
         logger.info("get_recipe_callback: user_id=%s back to recipes list", user_id)
 
-        text_message = f"Расчитано на {result.get('persons', 0)} чел.\n"
-
-        await cb.message.edit_text(text_message + "Список рецептов: ",
-                                   reply_markup=keyboard_recipes_builder(_recipes_for_kb(result.get('recipes', []))))
+        await cb.message.edit_text("Список рецептов: ",
+                                   reply_markup=keyboard_recipes_builder(_recipes_for_kb(result)))
         return
 
     recipe_num = callback_data.recipe_num
@@ -285,8 +281,7 @@ async def get_recipe_callback(cb: CallbackQuery, callback_data: RecipesListCallb
         return
 
     text = recipes[recipe_num].get("title", "Тут должно быть название рецепта") + "\n\n"
-    text += '\n'.join(
-        f"Шаг {i + 1}. {recipe}" for i, recipe in enumerate(recipes[recipe_num].get("steps", []).get("text", "")))
+    text += '\n'.join(f"Шаг {i + 1}. {recipe}" for i, recipe in enumerate(recipes[recipe_num].get("steps", [])))
     logger.info("get_recipe_callback: user_id=%s opened recipe num=%d", user_id, recipe_num)
 
     await cb.message.edit_text(text, reply_markup=keyboard_recipe_back_builder())
